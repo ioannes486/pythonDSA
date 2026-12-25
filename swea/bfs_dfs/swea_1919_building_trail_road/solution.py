@@ -21,13 +21,22 @@ from collections import deque
 di = [-1, 1, 0, 0]
 dj = [0, 0, -1, 1]
 
+def get_max(two_d_arr):
+
+    max_val = -1
+    for i in range(len(two_d_arr)):
+        for j in range(len(two_d_arr[i])):
+            if max_val < two_d_arr[i][j]:
+                max_val = two_d_arr[i][j]
+
+    return max_val
+
 
 def bfs(start_i, start_j, arr):
     q = deque([[start_i, start_j]])
     visited = [[-1] * N for _ in range(N)]
     visited[start_i][start_j] = 1
 
-    max_length = 0
     while q:
 
         i, j = q.popleft()
@@ -36,12 +45,12 @@ def bfs(start_i, start_j, arr):
             ni = i + di[dir]
             nj = j + dj[dir]
             if 0<= ni <N and 0<= nj <N:
-                if visited[ni][nj] == -1 and arr[i][j] > arr[ni][nj]:
+                if visited[ni][nj] <= visited[i][j] and arr[i][j] > arr[ni][nj]:
                     visited[ni][nj] = visited[i][j] + 1
-                    max_length = visited[ni][nj]
                     q.append([ni, nj])
 
-    return max_length
+
+    return get_max(visited)
 
 
 
@@ -66,8 +75,11 @@ def process_graph(graph1):
         for i in range(N):
             for j in range(N):
                 graph1[i][j] = graph1[i][j] - k
-                result = max(calculate_longest_trail(graph), result)
+                result = max(calculate_longest_trail(graph1), result)
+                # for o in range(N):
+                #     print(graph1[o])
                 graph1[i][j] = graph1[i][j] + k
+                # print("-----------------------------")
 
     return result
 
@@ -77,11 +89,8 @@ for test_case in range(1, T + 1):
     N, K = map(int, input().split())
 
     graph = [list(map(int, input().split())) for _ in range(N)]
-    max_height = 0
-    for i in range(N):
-        max_height = max(max(graph[i]), max_height)
-
+    max_height = get_max(graph)
 
 
     # 출력
-    print(f"#{test_case} {max_height}")
+    print(f"#{test_case} {process_graph(graph)}")
